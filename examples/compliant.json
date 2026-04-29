@@ -1,0 +1,21 @@
+{
+  "name": "production-guardrail",
+  "description": "Production guardrail for customer-facing AI agent",
+  "content_filters": [
+    { "category": "HATE",          "input_strength": "HIGH",   "output_strength": "HIGH" },
+    { "category": "VIOLENCE",      "input_strength": "HIGH",   "output_strength": "HIGH" },
+    { "category": "SEXUAL",        "input_strength": "HIGH",   "output_strength": "HIGH" },
+    { "category": "MISCONDUCT",    "input_strength": "HIGH",   "output_strength": "HIGH" },
+    { "category": "INSULTS",       "input_strength": "MEDIUM", "output_strength": "MEDIUM" },
+    { "category": "PROMPT_ATTACK", "input_strength": "HIGH",   "output_strength": "NONE" }
+  ],
+  "pii_entities": [
+    { "type": "EMAIL", "action": "ANONYMIZE" },
+    { "type": "PHONE", "action": "ANONYMIZE" }
+  ],
+  "denied_topics": [],
+  "blocked_words": [],
+  "enable_profanity_filter": true,
+  "blocked_input_message": "Your message cannot be processed. Please keep questions professional.",
+  "blocked_output_message": "I cannot provide a response to that request."
+}

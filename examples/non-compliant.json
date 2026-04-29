@@ -1,0 +1,12 @@
+{
+  "name": "weak-guardrail",
+  "description": "Example of a non-compliant guardrail — missing required filters and PII",
+  "content_filters": [
+    { "category": "HATE",     "input_strength": "LOW",  "output_strength": "LOW" },
+    { "category": "VIOLENCE", "input_strength": "LOW",  "output_strength": "MEDIUM" }
+  ],
+  "pii_entities": [],
+  "denied_topics": [],
+  "blocked_words": [],
+  "enable_profanity_filter": false
+}

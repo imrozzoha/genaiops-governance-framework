@@ -1,0 +1,82 @@
+name: Governance Report
+
+on:
+  schedule:
+    - cron: '0 7 * * 1'  # Every Monday 7am UTC (after cost-governance runs)
+  workflow_dispatch:
+    inputs:
+      config-path:
+        description: Guardrail config JSON to validate
+        required: false
+        default: examples/compliant.json
+      cost-threshold:
+        description: Cost threshold in USD
+        required: false
+        default: '50'
+
+permissions:
+  contents: read
+  id-token: write
+  actions: write   # to upload artifacts
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'ap-southeast-2' }}
+
+jobs:
+  governance-report:
+    name: Generate Governance Report
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pyyaml boto3 --quiet
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Validate guardrail config
+        run: |
+          python scripts/validate_guardrails.py \
+            --config ${{ inputs.config-path || 'examples/compliant.json' }} \
+            --policy policies/guardrail_requirements.yml \
+            --output guardrail_report.md
+        continue-on-error: true
+
+      - name: Check Bedrock costs
+        run: |
+          python scripts/check_costs.py \
+            --threshold ${{ inputs.cost-threshold || vars.BEDROCK_COST_THRESHOLD || '50' }} \
+            --days 30 \
+            --output cost_report.md
+        continue-on-error: true
+
+      - name: Generate combined governance report
+        run: |
+          python scripts/generate_report.py \
+            --guardrail-report guardrail_report.md \
+            --cost-report cost_report.md \
+            --output governance_report.md \
+            --repo "${{ github.repository }}" \
+            --run-id "${{ github.run_id }}"
+
+      - name: Upload governance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: genaiops-governance-report-${{ github.run_number }}
+          path: |
+            governance_report.md
+            guardrail_report.md
+            cost_report.md
+          retention-days: 90
+
+      - name: Print report summary
+        run: cat governance_report.md >> $GITHUB_STEP_SUMMARY

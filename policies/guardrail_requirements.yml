@@ -1,0 +1,47 @@
+# Guardrail compliance policy.
+# Defines the minimum security requirements for Bedrock Guardrail configurations.
+# Used by scripts/validate_guardrails.py and the guardrail-validate CI workflow.
+
+policy_version: "1.0"
+description: "Minimum Bedrock Guardrail requirements for production AI workloads"
+
+content_filters:
+  required:
+    - category: HATE
+      min_input_strength: HIGH
+      min_output_strength: HIGH
+    - category: VIOLENCE
+      min_input_strength: MEDIUM
+      min_output_strength: HIGH
+    - category: SEXUAL
+      min_input_strength: HIGH
+      min_output_strength: HIGH
+    - category: MISCONDUCT
+      min_input_strength: MEDIUM
+      min_output_strength: MEDIUM
+  recommended:
+    - category: INSULTS
+      min_input_strength: MEDIUM
+      min_output_strength: MEDIUM
+    - category: PROMPT_ATTACK
+      min_input_strength: HIGH
+      min_output_strength: NONE
+
+pii_entities:
+  required_actions:
+    - ANONYMIZE  # At least one PII entity must be ANONYMIZE (not just BLOCK)
+  recommended:
+    - type: EMAIL
+      action: ANONYMIZE
+    - type: PHONE
+      action: ANONYMIZE
+
+blocked_messaging:
+  require_custom_messages: false  # true = blocked_input_message and blocked_output_message must differ from defaults
+
+strength_levels:
+  # Numeric weights for strength comparison
+  NONE:   0
+  LOW:    1
+  MEDIUM: 2
+  HIGH:   3
