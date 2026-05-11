@@ -1,8 +1,6 @@
 name: Cost Governance
 
 on:
-  schedule:
-    - cron: '0 6 * * 1'  # Every Monday 6am UTC
   workflow_dispatch:
     inputs:
       threshold:
